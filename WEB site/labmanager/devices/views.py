@@ -2,7 +2,7 @@ import csv
 import io
 import math
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render
@@ -119,7 +119,13 @@ def parsejar_csv_dades(dades, data_inici=None, data_fi=None):
 def _obtenir_lectures(request, project_id, device_id):
     inici, fi = limits_dates(request.GET.get("data_inici"), request.GET.get("data_final"))
     api = APIClient(request.COOKIES.get("access_token"))
-    response = api.get_dades(project_id=project_id, device_id=device_id)
+    # L'API compara tstmp amb límits inclusius. fi és la mitjanit següent.
+    response = api.get_dades(
+        project_id=project_id,
+        device_id=device_id,
+        data_inici=inici.replace(tzinfo=timezone.utc).isoformat() if inici else None,
+        data_final=(fi - timedelta(microseconds=1)).replace(tzinfo=timezone.utc).isoformat() if fi else None,
+    )
     if response.status_code != 200:
         raise DadesAPIInvalides("No s'han pogut obtenir les dades de l'API.")
     try:
@@ -127,7 +133,7 @@ def _obtenir_lectures(request, project_id, device_id):
     except ValueError as exc:
         raise DadesAPIInvalides("L'API no ha retornat un JSON vàlid.") from exc
     try:
-        return parsejar_csv_dades(dades, inici, fi)
+        return parsejar_csv_dades(dades)
     except csv.Error as exc:
         raise DadesAPIInvalides("El contingut CSV retornat per l'API no es pot llegir.") from exc
 
