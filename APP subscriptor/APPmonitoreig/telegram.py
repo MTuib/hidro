@@ -23,7 +23,8 @@ class AlertService:
     TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
     #########################################
 
-    def __init__(self):
+    def __init__(self, pendents_dir: Path | None = None):
+        self.pendents_dir = pendents_dir or Path(__file__).resolve().parents[1] / "pendents"
         self.session = requests.Session()
         self.jwt_token: str | None = None
         self.alertes_enviades: dict[str, date] = {}
@@ -170,8 +171,21 @@ class AlertService:
         if self.enviar_telegram(missatge):
             self.marcar_alerta_enviada(sonda)
 
+    def comprovar_pendents(self):
+        try:
+            total = sum(1 for fitxer in self.pendents_dir.glob("*.txt") if fitxer.is_file())
+        except OSError as exc:
+            print(f"{self.ts()} Error consultant els fitxers pendents: {exc}")
+            return
+        if total:
+            self.enviar_telegram(
+                f"🚨 Dades pendents de persistència: {total} fitxer(s) .txt. "
+                "Revisau la carpeta pendents del subscriptor."
+            )
+
     #TASCA PROGRAMADA
     def tasca_diaria(self):
+        self.comprovar_pendents()
         try:
             if not self.login():
                 return
