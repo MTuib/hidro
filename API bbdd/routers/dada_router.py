@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from datetime import datetime
-from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from bbdd.database import get_db
 from bbdd.crud import create_dada, get_dades
@@ -10,7 +9,6 @@ from security.dependencies import (get_current_user, check_access)
 
 
 router = APIRouter()
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="usuaris/login")
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)

@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.exc import MultipleResultsFound
 from sqlalchemy.orm import Session
 from bbdd.database import get_db
@@ -8,7 +7,6 @@ from security.dependencies import (get_current_user,check_access)
 from bbdd.schemas import DispositiuOut
 
 router = APIRouter()
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="usuaris/login")
 
 
 

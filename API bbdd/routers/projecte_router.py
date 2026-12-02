@@ -1,6 +1,6 @@
 from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, status, Query
-from fastapi.security import OAuth2PasswordBearer
+from security.account_status import oauth2_scheme
 from sqlalchemy.orm import Session
 from bbdd.database import get_db
 from bbdd.crud import get_projectes_by_usuari, get_dispositius_by_usuari_projecte, get_dades
@@ -9,7 +9,6 @@ from security.jwt_manager import JWTmanager as jwt
 from security.dependencies import get_current_user
 
 router = APIRouter()
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="usuaris/login")
 
 
 @router.get("/")
