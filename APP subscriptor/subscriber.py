@@ -98,6 +98,7 @@ class Subscriber:
     #PROCESSAMENT
     def processar_missatge(self, msg):
         print(f"{self._ts()} Missatge rebut: {msg.topic}")
+        print(f"{self._ts()} Payload: {msg.payload.decode(errors='ignore')}")
 
         backup_path = self.backup.crear_backup(msg)
 
