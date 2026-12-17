@@ -21,7 +21,7 @@ PASSWORD = os.environ["MQTT_PASSWORD"]
 print("---------------------------------------")
 print("Iniciant Monitor del Subscriptor al Broker MQTT")
 print("---------------------------------------")
-print("Aquest monitor està subscrit al topic hidro/aquifers/#")
+print(f"Filtre MQTT configurat: {TOPIC}")
 print("Per tant recull les dades publicades per totes les sondes dels aqüifers")
 print("Cada missatge rebut del broker MQTT s'executa en un thread independet")
 print("La connexió amb el broker es realitza de forma segura mitjançant TLS")
