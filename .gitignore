@@ -24,6 +24,7 @@ htmlcov/
 *.dump
 *.backup
 /APP subscriptor/pendents*/
+/APP subscriptor/prova_timeout.py
 **/staticfiles/
 
 #Fitxers del sistema
