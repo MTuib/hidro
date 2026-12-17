@@ -181,6 +181,7 @@ def dades_dispositiu_grafica(request, project_id, device_id):
         return JsonResponse({"error": str(exc), "labels": [], "values": []}, status=502)
     dades_filtrades = [d for d in dades if d["magnitud"] == magnitud]
     return JsonResponse({
+        "magnituds": list(dict.fromkeys(d["magnitud"] for d in dades if d["magnitud"])),
         "labels": [d["data"].strftime("%Y-%m-%d %H:%M:%S") for d in dades_filtrades],
         "values": [d["valor"] for d in dades_filtrades],
     })

@@ -84,7 +84,7 @@ async function carregarPagina(pagina, magnitud, projectId, deviceId, dataInici, 
     }
 }
 
-async function carregarGrafica(magnitud, projectId, deviceId, dataInici, dataFinal) {
+async function carregarGrafica(magnitud, projectId, deviceId, dataInici, dataFinal, actualitzarSelector) {
     const container = document.getElementById("grafica_container");
     const peticio = ++ultimaGrafica;
     if (chart) { chart.destroy(); chart = null; }
@@ -100,6 +100,14 @@ async function carregarGrafica(magnitud, projectId, deviceId, dataInici, dataFin
             || !data.values.every(value => typeof value === "number" && Number.isFinite(value))) {
             throw new Error("Les dades de la gràfica tenen un format inesperat.");
         }
+        if (!Array.isArray(data.magnituds) ||
+            !data.magnituds.every(nom => typeof nom === "string" && nom.trim())) {
+            throw new Error("No s'han pogut identificar les magnituds.");
+        }
+        if (!actualitzarSelector(data.magnituds)) {
+            container.replaceChildren();
+            return;
+        }
         if (typeof Chart === "undefined") {
             throw new Error("No s'ha pogut carregar la llibreria de la gràfica.");
         }
@@ -108,11 +116,14 @@ async function carregarGrafica(magnitud, projectId, deviceId, dataInici, dataFin
             type: "line",
             data: {
                 labels: data.labels,
-                datasets: [{ label: magnitud, data: data.values, tension: 0.2 }],
+                datasets: [{ label: nomVisible(magnitud), data: data.values, tension: 0.2 }],
             },
         });
     } catch (error) {
-        if (peticio === ultimaGrafica) mostrarError(container, error.message);
+        if (peticio === ultimaGrafica) {
+            actualitzarSelector(null);
+            mostrarError(container, error.message);
+        }
     }
 }
 
@@ -123,21 +134,71 @@ document.addEventListener("click", function (event) {
         btn.dataset.device, btn.dataset.dataInici, btn.dataset.dataFinal);
 });
 
+function nomVisible(nom) {
+    const noms = new Map([
+        ["Salinity", "Salinitat"], ["Signal", "Senyal"],
+        ["Pressio", "Pressió"], ["Precipitacio", "Precipitació"]
+    ]);
+    return noms.get(nom) || nom;
+}
+
 document.addEventListener("DOMContentLoaded", function () {
     const select = document.getElementById("magnitude");
     if (!select) return;
     const inici = document.getElementById("data_inici");
     const final = document.getElementById("data_final");
+    const estat = document.getElementById("estat_magnituds");
+    const reintentar = document.getElementById("reintentar_magnituds");
+    let preferida = "";
+
     function actualitzar() {
-        if (!select.value) return;
-        const args = [select.value, select.dataset.projectId, select.dataset.deviceId,
+        const args = [preferida, select.dataset.projectId, select.dataset.deviceId,
             inici.value, final.value];
-        carregarPagina(1, ...args);
-        carregarGrafica(...args);
+        ++ultimaTaula;
+        document.getElementById("taula").replaceChildren();
+        select.disabled = true;
+        reintentar.hidden = true;
+        reintentar.textContent = "Torna-ho a provar";
+        estat.textContent = "";
+        select.replaceChildren(new Option("Carregant les magnituds…", ""));
+
+        carregarGrafica(...args, function (noms) {
+            if (noms === null) {
+                reintentar.hidden = false;
+                if (select.disabled) select.replaceChildren(new Option("Consulta fallida", ""));
+                return false;
+            }
+            const titol = noms.length ? "Selecciona una magnitud" : "Sense lectures";
+            select.replaceChildren(new Option(titol, ""));
+            select.options[0].disabled = true;
+            for (const nom of noms) select.add(new Option(nomVisible(nom), nom));
+            select.disabled = !noms.length;
+            if (!noms.length) {
+                estat.textContent = "No hi ha lectures vàlides per a aquest interval.";
+                reintentar.hidden = false;
+            } else if (preferida && !noms.includes(preferida)) {
+                estat.textContent = "La magnitud anterior no té lectures en aquest interval.";
+            }
+            if (!noms.includes(preferida)) return false;
+            select.value = preferida;
+            carregarPagina(1, ...args);
+            return true;
+        });
     }
-    select.addEventListener("change", actualitzar);
+    select.addEventListener("change", function () {
+        preferida = select.value;
+        actualitzar();
+    });
     inici.addEventListener("change", actualitzar);
     final.addEventListener("change", actualitzar);
+    reintentar.addEventListener("click", actualitzar);
+    // Evitam descarregar tot l'històric en obrir la pàgina.
+    if (inici.value || final.value) actualitzar();
+    else {
+        select.replaceChildren(new Option("Selecciona un interval", ""));
+        reintentar.textContent = "Consulta tot l’històric";
+        reintentar.hidden = false;
+    }
     document.getElementById("btnDescarregarCSV").addEventListener("click", function () {
         window.location.href = urlDades("csv-raw", this.dataset.projectId,
             this.dataset.deviceId, null, inici.value, final.value);

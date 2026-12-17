@@ -25,17 +25,12 @@ Interval d’ingesta (UTC). Les lectures es mostren per data de mesura.<br>
 
     <button id="btnDescarregarCSV" data-project-id="{{ project_id }}" data-device-id="{{ device_id }}">Descarregar CSV</button>
 </div>
-<select id="magnitude" data-project-id="{{ project_id }}" data-device-id="{{ device_id }}">
-    <option value="" disabled selected hidden>Selecciona una opción...</option>
-    <option value="Nivell">Nivell</option>
-    <option value="Temperatura">Temperatura</option>
-    <option value="Conductivitat">Conductivitat</option>
-    <option value="Salinity">Salinitat</option>
-    <option value="TDS">TDS</option>
-    <option value="Consum">Consum</option>
-    <option value="Signal">Senyal</option>
-    <option value="Voltatge">Voltatge</option>
+<select id="magnitude" data-project-id="{{ project_id }}" data-device-id="{{ device_id }}"
+        aria-label="Magnitud" disabled>
+    <option value="">Carregant les magnituds…</option>
 </select>
+<span id="estat_magnituds" role="status"></span>
+<button type="button" id="reintentar_magnituds" hidden>Torna-ho a provar</button>
 
 <div id="grafica_container">
     <canvas id="grafica" height="100"></canvas>
@@ -45,7 +40,7 @@ Interval d’ingesta (UTC). Les lectures es mostren per data de mesura.<br>
 
 <a href="{{ request.META.HTTP_REFERER }}">Enrere</a>
 
-<script src="{% static 'js/script.js' %}"></script>
+<script src="{% static 'js/script.js' %}?v=rnf02"></script>
 
 
 {% endblock %}
